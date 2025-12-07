@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Login – Disaster Alert{% endblock %}
+{% block body_class %}body-auth{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+  <div class="auth-left">
+    <div class="auth-left-label">Secure access</div>
+    <h1>Welcome back to Disaster Alert</h1>
+    <p>
+      Sign in to monitor global earthquakes and India-specific NDMA alerts,
+      powered by our intelligent risk scoring logic and multi-source data fusion.
+    </p>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <h2 class="auth-title">Login</h2>
+      <p class="auth-subtitle">Use your registered account to continue.</p>
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+
+        <div class="auth-field">
+          {{ form.username.label_tag }}
+          {{ form.username }}
+        </div>
+
+        <div class="auth-field">
+          {{ form.password.label_tag }}
+          {{ form.password }}
+        </div>
+
+        <button type="submit" class="auth-btn">Sign in</button>
+
+        <p class="auth-bottom-text">
+          New here?
+          <a href="{% url 'signup' %}">Create an account</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

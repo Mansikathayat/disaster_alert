@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}India Alerts (NDMA) – Disaster Alert{% endblock %}
+
+{% block content %}
+<h1 class="page-title">India Alerts Dashboard (NDMA SACHET)</h1>
+<p class="page-subtitle">
+  CAP alerts from NDMA SACHET (India) with inferred hazard types like flood,
+  landslide, cyclone, etc. High/critical alerts notify all registered users.
+</p>
+
+<div class="info">
+  Note: The NDMA feed URL may change; for demo purposes, this page shows how
+  we would present and filter CAP-based hazard alerts for India.
+</div>
+
+<form method="get" class="filters">
+  <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search headline/area" />
+  <input type="text" name="hazard" value="{{ request.GET.hazard }}" placeholder="Hazard type (e.g. Flood)" />
+
+  <select name="severity">
+    <option value="">All severities</option>
+    <option value="low" {% if request.GET.severity == 'low' %}selected{% endif %}>Low</option>
+    <option value="medium" {% if request.GET.severity == 'medium' %}selected{% endif %}>Medium</option>
+    <option value="high" {% if request.GET.severity == 'high' %}selected{% endif %}>High</option>
+    <option value="critical" {% if request.GET.severity == 'critical' %}selected{% endif %}>Critical</option>
+  </select>
+
+  <button type="submit">Apply filters</button>
+  <a href="?refresh=1" class="btn-secondary">Refresh from NDMA</a>
+</form>
+
+<div class="stats-grid">
+  <div class="card">
+    <div class="label">Total alerts (filtered)</div>
+    <div class="value">{{ stats.total }}</div>
+  </div>
+  {% for row in stats.by_severity %}
+    <div class="card">
+      <div class="label">Severity: {{ row.severity|title }}</div>
+      <div class="value">{{ row.c }}</div>
+    </div>
+  {% endfor %}
+  {% for row in stats.by_hazard %}
+    <div class="card">
+      <div class="label">Hazard: {{ row.hazard_type }}</div>
+      <div class="value">{{ row.c }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<table class="events">
+  <thead>
+    <tr>
+      <th>Sent at</th>
+      <th>Hazard</th>
+      <th>Severity</th>
+      <th>Headline / Area</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in alerts %}
+      <tr class="severity-{{ a.severity }}">
+        <td>{{ a.sent_at }}</td>
+        <td>{{ a.hazard_type }}</td>
+        <td>
+          <span class="badge badge-{{ a.severity }}">{{ a.severity|title }}</span>
+        </td>
+        <td>
+          <strong>{{ a.headline }}</strong><br>
+          <small>{{ a.area }}</small>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No alerts found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

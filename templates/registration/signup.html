@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Sign up – Disaster Alert{% endblock %}
+{% block body_class %}body-auth{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+  <div class="auth-left">
+    <div class="auth-left-label">Create account</div>
+    <h1>Join the Disaster Alert platform</h1>
+    <p>
+      Register with your email to receive automated notifications whenever
+      high or critical severity events are detected from USGS or NDMA feeds.
+    </p>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <h2 class="auth-title">Sign up</h2>
+      <p class="auth-subtitle">It only takes a minute to get started.</p>
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="auth-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.errors %}
+              <div class="auth-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="auth-btn">Create account</button>
+
+        <p class="auth-bottom-text">
+          Already registered?
+          <a href="{% url 'login' %}">Login instead</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

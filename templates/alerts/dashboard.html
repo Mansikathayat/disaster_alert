@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Earthquakes (USGS) – Disaster Alert{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Earthquake Dashboard (USGS)</h1>
+<p class="page-subtitle">
+  Recent global earthquake events from the USGS GeoJSON feed with AI-style
+  risk scoring and severity highlighting.
+</p>
+
+<div class="info">
+  Use the filters to narrow down events by text, minimum magnitude, and severity.
+  High and critical events trigger email notifications to all registered users.
+</div>
+
+<form method="get" class="filters">
+  <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search title/place" />
+  <input type="number" step="0.1" name="min_mag" value="{{ request.GET.min_mag }}" placeholder="Min magnitude" />
+
+  <select name="severity">
+    <option value="">All severities</option>
+    <option value="low" {% if request.GET.severity == 'low' %}selected{% endif %}>Low</option>
+    <option value="medium" {% if request.GET.severity == 'medium' %}selected{% endif %}>Medium</option>
+    <option value="high" {% if request.GET.severity == 'high' %}selected{% endif %}>High</option>
+    <option value="critical" {% if request.GET.severity == 'critical' %}selected{% endif %}>Critical</option>
+  </select>
+
+  <button type="submit">Apply filters</button>
+  <a href="?refresh=1" class="btn-secondary">Refresh from USGS</a>
+</form>
+
+<div class="stats-grid">
+  <div class="card">
+    <div class="label">Total events (filtered)</div>
+    <div class="value">{{ stats.total }}</div>
+  </div>
+  {% for row in stats.by_severity %}
+    <div class="card">
+      <div class="label">Severity: {{ row.severity|title }}</div>
+      <div class="value">{{ row.c }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<table class="events">
+  <thead>
+    <tr>
+      <th>Time (UTC)</th>
+      <th>Magnitude</th>
+      <th>Severity</th>
+      <th>Place</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in events %}
+      <tr class="severity-{{ e.severity }}">
+        <td>{{ e.occurred_at }}</td>
+        <td>{{ e.magnitude }}</td>
+        <td>
+          <span class="badge badge-{{ e.severity }}">{{ e.severity|title }}</span>
+        </td>
+        <td>{{ e.place }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No events found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
